@@ -5,7 +5,7 @@ import '../widgets/task_tile.dart';
 import 'add_edit_task_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key}); // CHANGEMENT ICI ! (super.key au lieu de Key? key)
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -100,8 +100,22 @@ class HomeScreen extends StatelessWidget {
         return TaskTile(
           task: task,
           onTap: () => _editTask(context, task),
-          onDelete: () => _deleteTask(context, task.id!, taskProvider),
-          onToggle: (value) => taskProvider.toggleTaskStatus(task.id!),
+          onDelete: () async {
+            // Vérifier que l'ID n'est pas null avant de supprimer
+            if (task.id != null) {
+              await _deleteTask(context, task.id!, taskProvider);
+            } else {
+              _showErrorSnackBar(context, 'Impossible de supprimer : ID manquant');
+            }
+          },
+          onToggle: (value) async {
+            // Vérifier que l'ID n'est pas null avant de basculer
+            if (task.id != null) {
+              await taskProvider.toggleTaskStatus(task.id!);
+            } else {
+              _showErrorSnackBar(context, 'Impossible de modifier : ID manquant');
+            }
+          },
         );
       },
     );
@@ -114,7 +128,7 @@ class HomeScreen extends StatelessWidget {
     );
 
     if (result != null && context.mounted) {
-      context.read<TaskProvider>().addTask(result);
+      await context.read<TaskProvider>().addTask(result);
     }
   }
 
@@ -124,8 +138,8 @@ class HomeScreen extends StatelessWidget {
       MaterialPageRoute(builder: (_) => AddEditTaskScreen(task: task)),
     );
 
-    if (result != null && context.mounted) {
-      context.read<TaskProvider>().updateTask(task.id!, result);
+    if (result != null && context.mounted && task.id != null) {
+      await context.read<TaskProvider>().updateTask(task.id!, result);
     }
   }
 
@@ -150,7 +164,17 @@ class HomeScreen extends StatelessWidget {
     );
 
     if (confirm == true && context.mounted) {
-      taskProvider.deleteTask(id);
+      await taskProvider.deleteTask(id);
     }
+  }
+
+  void _showErrorSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 }

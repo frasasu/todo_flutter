@@ -6,10 +6,10 @@ class TaskTile extends StatelessWidget {
   final Task task;
   final VoidCallback onTap;
   final VoidCallback onDelete;
-  final Function(bool?) onToggle;
+  final ValueChanged<bool> onToggle;
 
   const TaskTile({
-    super.key, // CHANGEMENT ICI : super.key au lieu de Key? key
+    super.key,
     required this.task,
     required this.onTap,
     required this.onDelete,
@@ -23,7 +23,12 @@ class TaskTile extends StatelessWidget {
       child: ListTile(
         leading: Checkbox(
           value: task.completed,
-          onChanged: onToggle,
+          onChanged: (value) {
+            // La vérification null est ici - c'est parfait !
+            if (value != null) {
+              onToggle(value);
+            }
+          },
         ),
         title: Text(
           task.title,
@@ -43,7 +48,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Sous-titre extrait dans une méthode séparée pour plus de clarté
   Widget _buildSubtitle() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +59,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Widget pour la description
   Widget _buildDescription() {
     return Text(
       task.description!,
@@ -65,7 +68,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Widget pour la priorité et la date d'échéance
   Widget _buildPriorityAndDueDate() {
     return Row(
       children: [
@@ -75,7 +77,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Widget pour le chip de priorité
   Widget _buildPriorityChip() {
     final priorityColor = Constants.priorityColors[task.priority] ?? Colors.grey;
     final priorityLabel = Constants.priorityLabels[task.priority] ?? task.priority;
@@ -98,7 +99,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Widget pour la date d'échéance
   Widget _buildDueDate() {
     return Row(
       children: [
@@ -120,7 +120,6 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  // Méthode de formatage de date
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
            '${date.month.toString().padLeft(2, '0')}/'

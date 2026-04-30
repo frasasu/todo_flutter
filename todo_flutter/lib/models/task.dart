@@ -20,16 +20,16 @@ class Task {
 
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
-      id: json['_id']?.toString(),
+      id: json['id']?.toString(),
       title: json['title'] ?? 'Sans titre',
       description: json['description']?.toString(),
       completed: json['completed'] ?? false,
       priority: json['priority'] ?? 'medium',
-      createdAt: json['createdAt'] != null 
-          ? DateTime.parse(json['createdAt']) 
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
-      dueDate: json['dueDate'] != null 
-          ? DateTime.tryParse(json['dueDate']) 
+      dueDate: json['dueDate'] != null
+          ? DateTime.tryParse(json['dueDate'])
           : null,
     );
   }
